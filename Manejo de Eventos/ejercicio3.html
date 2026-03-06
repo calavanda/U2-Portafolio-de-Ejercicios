@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 3 - Gato y el ratón X y 0 🙀</title>
+</head>
+<style>
+    .caja {
+        border: 2px solid black;
+        border-radius: 10px;
+        padding: 2px;
+        background-color: #202020;
+        width: 200px;
+        height: 200px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+    }
+
+    .caja:hover {
+        cursor: pointer;
+    }
+
+    .caja:active {
+        background-color: #505050;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #202020;
+    }
+
+    p {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: center;
+    }
+
+</style>
+
+<body>
+
+    <div>
+        <div>
+            <div style="display: inline-block;" id="d1" class="caja">
+                <p id="p1">1</p>
+            </div>
+            <div style="display: inline-block;" id="d2" class="caja">
+                <p id="p2">2</p>
+            </div>
+            <div style="display: inline-block;" id="d3" class="caja">
+                <p id="p3">3</p>
+            </div>
+        </div>
+        <div>
+            <div style="display: inline-block;" id="d4" class="caja">
+                <p id="p4">4</p>
+            </div>
+            <div style="display: inline-block;" id="d5" class="caja">
+                <p id="p5">5</p>
+            </div>
+            <div style="display: inline-block;" id="d6" class="caja">
+                <p id="p6">6</p>
+            </div>
+        </div>
+        <div>
+            <div style="display: inline-block;" id="d7" class="caja">
+                <p id="p7">7</p>
+            </div>
+            <div style="display: inline-block;" id="d8" class="caja">
+                <p id="p8">8</p>
+            </div>
+            <div style="display: inline-block;" id="d9" class="caja">
+                <p id="p9">9</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        var contador = 1;
+
+        var arreglo = [9];
+
+        for (var i=1; i<=9; i++) {
+            const d = document.getElementById("d" + i);
+            const p = document.getElementById("p" + i);
+            d.addEventListener("click", (e) => {
+                if (contador % 2 == 0) {
+                    p.innerText = "✖️";
+                    validarPosicion(e);
+                } else {
+                    p.innerText = "⭕";
+                    validarPosicion(e);
+                }
+                contador++;
+                validarGanador();
+            })
+        }
+
+        function validarPosicion(e) {
+            switch(e.currentTarget.id) {
+                case "d1":
+                    if (contador % 2 == 0) {
+                        arreglo[0] = 1;
+                    } else {
+                        arreglo[0] = 2;
+                    }
+                    break;
+                case "d2":
+                    if (contador % 2 == 0) {
+                        arreglo[1] = 1;
+                    } else {
+                        arreglo[1] = 2;
+                    }
+                    break;
+                case "d3":
+                    if (contador % 2 == 0) {
+                        arreglo[2] = 1;
+                    } else {
+                        arreglo[2] = 2;
+                    }
+                    break;
+                case "d4":
+                    if (contador % 2 == 0) {
+                        arreglo[3] = 1;
+                    } else {
+                        arreglo[3] = 2;
+                    }
+                    break;
+                case "d5":
+                    if (contador % 2 == 0) {
+                        arreglo[4] = 1;
+                    } else {
+                        arreglo[4] = 2;
+                    }
+                    break;
+                case "d6":
+                    if (contador % 2 == 0) {
+                        arreglo[5] = 1;
+                    } else {
+                        arreglo[5] = 2;
+                    }
+                    break;
+                case "d7":
+                    if (contador % 2 == 0) {
+                        arreglo[6] = 1;
+                    } else {
+                        arreglo[6] = 2;
+                    }
+                    break;
+                case "d8":
+                    if (contador % 2 == 0) {
+                        arreglo[7] = 1;
+                    } else {
+                        arreglo[7] = 2;
+                    }
+                    break;
+                case "d9":
+                    if (contador % 2 == 0) {
+                        arreglo[8] = 1;
+                    } else {
+                        arreglo[8] = 2;
+                    }
+                    break;
+            }
+        }
+
+        function validarGanador() {
+            var x = 0;
+            var o = 0;
+            if (arreglo[0] == 1 && arreglo[1] == 1 && arreglo[2] == 1) {
+                x++;
+            }
+            if (arreglo[3] == 1 && arreglo[4] == 1 && arreglo[5] == 1) {
+                x++;
+            }
+            if (arreglo[6] == 1 && arreglo[7] == 1 && arreglo[8] == 1) {
+                x++;
+            }
+            if (arreglo[0] == 1 && arreglo[3] == 1 && arreglo[6] == 1) {
+                x++;
+            }
+            if (arreglo[1] == 1 && arreglo[4] == 1 && arreglo[7] == 1) {
+                x++;
+            }
+            if (arreglo[2] == 1 && arreglo[5] == 1 && arreglo[8] == 1) {
+                x++;
+            }
+            if (arreglo[0] == 1 && arreglo[4] == 1 && arreglo[8] == 1) {
+                x++;
+            }
+            if (arreglo[2] == 1 && arreglo[4] == 1 && arreglo[6] == 1) {
+                x++;
+            }
+            if (arreglo[0] == 2 && arreglo[1] == 2 && arreglo[2] == 2) {
+                o++;
+            }
+            if (arreglo[3] == 2 && arreglo[4] == 2 && arreglo[5] == 2) {
+                o++;
+            }
+            if (arreglo[6] == 2 && arreglo[7] == 2 && arreglo[8] == 2) {
+                o++;
+            }
+            if (arreglo[0] == 2 && arreglo[3] == 2 && arreglo[6] == 2) {
+                o++;
+            }
+            if (arreglo[1] == 2 && arreglo[4] == 2 && arreglo[7] == 2) {
+                o++;
+            }
+            if (arreglo[2] == 2 && arreglo[5] == 2 && arreglo[8] == 2) {
+                o++;
+            }
+            if (arreglo[0] == 2 && arreglo[4] == 2 && arreglo[8] == 2) {
+                o++;
+            }
+            if (arreglo[2] == 2 && arreglo[4] == 2 && arreglo[6] == 2) {
+                o++;
+            }
+            if (x == 1) {
+                setTimeout(() => {
+                    alert("Ganó X");
+                }, 100);
+                setTimeout(
+                    () => {
+                        location.reload();
+                    },
+                    500
+                )
+            } else if (o == 1) {
+                setTimeout(() => {
+                    alert("Ganó O");
+                }, 100);
+                setTimeout(
+                    () => {
+                        location.reload();
+                    },
+                    500
+                )
+            }
+        }
+
+    </script>
+</body>
+</html>

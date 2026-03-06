@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejemplo 1 - Fetch con Async/Await</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 30px;
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitulo {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .controles {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        #btnCargar {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: #1a1a2e;
+        }
+
+        #btnCargar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(247, 151, 30, 0.4);
+        }
+
+        #btnLimpiar {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #btnLimpiar:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .estado {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            min-height: 30px;
+        }
+
+        .cargando {
+            color: #ffd200;
+            animation: parpadeo 1s infinite;
+        }
+
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        .exito {
+            color: #51cf66;
+        }
+
+        .contenedor-usuarios {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .tarjeta-usuario {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            animation: aparecer 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .tarjeta-usuario:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(247, 151, 30, 0.3);
+        }
+
+        @keyframes aparecer {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tarjeta-usuario .icono {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-bottom: 15px;
+        }
+
+        .tarjeta-usuario h3 {
+            color: #ffd200;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .tarjeta-usuario .username {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .tarjeta-usuario .info {
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .tarjeta-usuario .info span {
+            color: #aaa;
+        }
+
+        .codigo {
+            max-width: 800px;
+            margin: 40px auto 0;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .codigo h3 {
+            color: #ffd200;
+            margin-bottom: 10px;
+        }
+
+        .codigo pre {
+            color: #ccc;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .codigo .keyword { color: #c678dd; }
+        .codigo .function { color: #61afef; }
+        .codigo .string { color: #98c379; }
+        .codigo .comment { color: #5c6370; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <h1>🌐 Peticiones Asíncronas con Fetch + Async/Await</h1>
+    <p class="subtitulo">Ejemplo usando la API pública de JSONPlaceholder para obtener usuarios</p>
+
+    <div class="controles">
+        <button id="btnCargar" onclick="cargarUsuarios()">Cargar Usuarios</button>
+        <button id="btnLimpiar" onclick="limpiar()">Limpiar</button>
+    </div>
+
+    <div class="estado" id="estado"></div>
+
+    <div class="contenedor-usuarios" id="contenedorUsuarios"></div>
+
+    <div class="codigo">
+        <h3>📝 ¿Cómo funciona?</h3>
+        <pre>
+<span class="comment">// 1. Se usa 'async' para declarar una función asíncrona</span>
+<span class="keyword">async function</span> <span class="function">cargarUsuarios</span>() {
+    <span class="comment">// 2. 'await' pausa la ejecución hasta que la promesa se resuelva</span>
+    <span class="keyword">const</span> respuesta = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://jsonplaceholder.typicode.com/users'</span>);
+
+    <span class="comment">// 3. Convertimos la respuesta a JSON (también es asíncrono)</span>
+    <span class="keyword">const</span> usuarios = <span class="keyword">await</span> respuesta.<span class="function">json</span>();
+
+    <span class="comment">// 4. Usamos try/catch para manejar errores</span>
+}
+        </pre>
+    </div>
+
+    <script>
+        async function cargarUsuarios() {
+            const estado = document.getElementById('estado');
+            const contenedor = document.getElementById('contenedorUsuarios');
+
+            // Mostrar estado de carga
+            estado.innerHTML = '<span class="cargando">⏳ Cargando usuarios...</span>';
+            contenedor.innerHTML = '';
+
+            try {
+                // Petición asíncrona con fetch + await
+                const respuesta = await fetch('https://jsonplaceholder.typicode.com/users');
+
+                // Verificar si la respuesta fue exitosa
+                if (!respuesta.ok) {
+                    throw new Error(`Error HTTP: ${respuesta.status}`);
+                }
+
+                // Convertir la respuesta a JSON
+                const usuarios = await respuesta.json();
+
+                // Mostrar estado de éxito
+                estado.innerHTML = `<span class="exito">✅ Se cargaron ${usuarios.length} usuarios correctamente</span>`;
+
+                // Crear tarjetas para cada usuario con un pequeño delay para la animación
+                usuarios.forEach((usuario, index) => {
+                    setTimeout(() => {
+                        const tarjeta = document.createElement('div');
+                        tarjeta.className = 'tarjeta-usuario';
+                        tarjeta.innerHTML = `
+                            <div class="icono">${usuario.name.charAt(0)}</div>
+                            <h3>${usuario.name}</h3>
+                            <p class="username">@${usuario.username}</p>
+                            <div class="info">
+                                <p>📧 <span>${usuario.email}</span></p>
+                                <p>📞 <span>${usuario.phone}</span></p>
+                                <p>🌐 <span>${usuario.website}</span></p>
+                                <p>🏢 <span>${usuario.company.name}</span></p>
+                            </div>
+                        `;
+                        contenedor.appendChild(tarjeta);
+                    }, index * 100);
+                });
+
+            } catch (error) {
+                // Manejar errores
+                estado.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+                console.error('Error al cargar usuarios:', error);
+            }
+        }
+
+        function limpiar() {
+            document.getElementById('contenedorUsuarios').innerHTML = '';
+            document.getElementById('estado').innerHTML = '';
+        }
+    </script>
+
+</body>
+</html>

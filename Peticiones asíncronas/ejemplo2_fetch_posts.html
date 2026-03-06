@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejemplo 2 - Fetch con Promesas (.then)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            padding: 30px;
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00b4d8, #90e0ef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitulo {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .seccion {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .seccion h2 {
+            color: #90e0ef;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- Sección GET: Lista de Posts --- */
+        .controles-get {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .controles-get select,
+        .controles-get button {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .controles-get select {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex: 1;
+        }
+
+        .controles-get select option {
+            background: #16213e;
+            color: #fff;
+        }
+
+        .btn-get {
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: #fff;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-get:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 180, 216, 0.4);
+        }
+
+        .estado-get {
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            min-height: 25px;
+        }
+
+        .lista-posts {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .lista-posts::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .lista-posts::-webkit-scrollbar-thumb {
+            background: rgba(0, 180, 216, 0.4);
+            border-radius: 3px;
+        }
+
+        .post-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        .post-item:hover {
+            border-color: rgba(0, 180, 216, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            from {
+                transform: translateX(-20px);
+            }
+        }
+
+        .post-item .post-id {
+            display: inline-block;
+            background: linear-gradient(135deg, #00b4d8, #0077b6);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .post-item.nuevo {
+            border-color: rgba(233, 69, 96, 0.4);
+            background: rgba(233, 69, 96, 0.08);
+        }
+
+        .post-item .badge-nuevo {
+            display: inline-block;
+            background: linear-gradient(135deg, #e94560, #c81d4e);
+            color: #fff;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            font-weight: bold;
+        }
+
+        .post-item h4 {
+            color: #90e0ef;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+
+        .post-item p {
+            color: #999;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        /* --- Sección POST: Crear Post --- */
+        .form-post {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-post label {
+            color: #90e0ef;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .form-post input,
+        .form-post textarea {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-post input:focus,
+        .form-post textarea:focus {
+            outline: none;
+            border-color: #00b4d8;
+        }
+
+        .form-post textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-post {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #e94560, #c81d4e);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-post:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-post:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .estado-post {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            min-height: 25px;
+        }
+
+        .respuesta-servidor {
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            display: none;
+        }
+
+        .respuesta-servidor h4 {
+            color: #90e0ef;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .respuesta-servidor pre {
+            color: #98c379;
+            font-size: 0.8rem;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .cargando { color: #90e0ef; animation: parpadeo 1s infinite; }
+        .error { color: #ff6b6b; }
+        .exito { color: #51cf66; }
+
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* --- Sección de explicación --- */
+        .explicacion {
+            max-width: 1100px;
+            margin: 30px auto 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .explicacion h3 {
+            color: #90e0ef;
+            margin-bottom: 15px;
+        }
+
+        .explicacion .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .explicacion .tab-btn {
+            padding: 8px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .explicacion .tab-btn.activo {
+            background: rgba(0, 180, 216, 0.2);
+            border-color: #00b4d8;
+            color: #90e0ef;
+        }
+
+        .explicacion pre {
+            color: #ccc;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .tab-contenido { display: none; }
+        .tab-contenido.activo { display: block; }
+
+        .keyword { color: #c678dd; }
+        .function { color: #61afef; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <h1>📡 Peticiones Asíncronas: GET y POST con Fetch</h1>
+    <p class="subtitulo">Ejemplo usando fetch() con Promesas (.then / .catch) para leer y enviar datos</p>
+    <p class="subtitulo">Usa una API externa para obtener falsos POSTS</p>
+
+    <div class="layout">
+        <!-- Sección GET -->
+        <div class="seccion">
+            <h2>📥 GET - Obtener Posts</h2>
+            <div class="controles-get">
+                <select id="selectUsuario">
+                    <option value="">Todos los posts</option>
+                    <option value="1">Usuario 1</option>
+                    <option value="2">Usuario 2</option>
+                    <option value="3">Usuario 3</option>
+                    <option value="4">Usuario 4</option>
+                    <option value="5">Usuario 5</option>
+                </select>
+                <button class="btn-get" onclick="obtenerPosts()">Buscar</button>
+            </div>
+            <div class="estado-get" id="estadoGet"></div>
+            <div class="lista-posts" id="listaPosts"></div>
+        </div>
+
+        <!-- Sección POST -->
+        <div class="seccion">
+            <h2>📤 POST - Crear un Post</h2>
+            <div class="form-post">
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" placeholder="Escribe un título...">
+                
+                <label for="cuerpo">Contenido</label>
+                <textarea id="cuerpo" placeholder="Escribe el contenido del post..."></textarea>
+
+                <label for="userId">ID de Usuario</label>
+                <input type="number" id="userId" placeholder="Ej: 1" min="1" max="10" value="1">
+
+                <button class="btn-post" id="btnEnviar" onclick="crearPost()">Enviar Post</button>
+            </div>
+            <div class="estado-post" id="estadoPost"></div>
+            <div class="respuesta-servidor" id="respuestaServidor">
+                <h4>📨 Respuesta del servidor:</h4>
+                <pre id="jsonRespuesta"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explicación -->
+    <div class="explicacion">
+        <h3>📝 ¿Cómo funciona?</h3>
+        <div class="tabs">
+            <button class="tab-btn activo" onclick="cambiarTab('get')">GET con .then()</button>
+            <button class="tab-btn" onclick="cambiarTab('post')">POST con .then()</button>
+        </div>
+
+        <div class="tab-contenido activo" id="tab-get">
+            <pre>
+<span class="comment">// Petición GET usando fetch con Promesas (.then)</span>
+<span class="function">fetch</span>(<span class="string">'https://jsonplaceholder.typicode.com/posts'</span>)
+    .<span class="function">then</span>(<span class="keyword">function</span>(respuesta) {
+        <span class="comment">// .then() se ejecuta cuando la promesa se resuelve</span>
+        <span class="keyword">return</span> respuesta.<span class="function">json</span>();  <span class="comment">// Convertir a JSON</span>
+    })
+    .<span class="function">then</span>(<span class="keyword">function</span>(datos) {
+        <span class="comment">// Segundo .then() recibe los datos ya convertidos</span>
+        console.<span class="function">log</span>(datos);
+    })
+    .<span class="function">catch</span>(<span class="keyword">function</span>(error) {
+        <span class="comment">// .catch() se ejecuta si hay un error</span>
+        console.<span class="function">log</span>(<span class="string">'Error:'</span>, error);
+    });
+            </pre>
+        </div>
+
+        <div class="tab-contenido" id="tab-post">
+            <pre>
+<span class="comment">// Petición POST usando fetch con Promesas (.then)</span>
+<span class="function">fetch</span>(<span class="string">'https://jsonplaceholder.typicode.com/posts'</span>, {
+    <span class="keyword">method</span>: <span class="string">'POST'</span>,
+    <span class="keyword">headers</span>: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> },
+    <span class="keyword">body</span>: JSON.<span class="function">stringify</span>({
+        title: <span class="string">'Mi título'</span>,
+        body: <span class="string">'Mi contenido'</span>,
+        userId: <span class="keyword">1</span>
+    })
+})
+    .<span class="function">then</span>(<span class="keyword">function</span>(respuesta) {
+        <span class="keyword">return</span> respuesta.<span class="function">json</span>();
+    })
+    .<span class="function">then</span>(<span class="keyword">function</span>(datos) {
+        <span class="comment">// El servidor devuelve el objeto creado con un ID</span>
+        console.<span class="function">log</span>(<span class="string">'Creado:'</span>, datos);
+    })
+    .<span class="function">catch</span>(<span class="keyword">function</span>(error) {
+        console.<span class="function">log</span>(<span class="string">'Error:'</span>, error);
+    });
+            </pre>
+        </div>
+    </div>
+
+    <script>
+        // Array local para guardar los posts creados
+        let postsCreados = [];
+
+        // =============================================
+        //  PETICIÓN GET - Obtener posts con .then()
+        // =============================================
+        function obtenerPosts() {
+            const estado = document.getElementById('estadoGet');
+            const lista = document.getElementById('listaPosts');
+            const userId = document.getElementById('selectUsuario').value;
+
+            // Construir la URL con o sin filtro de usuario
+            let url = 'https://jsonplaceholder.typicode.com/posts';
+            if (userId) {
+                url += '?userId=' + userId;
+            } else {
+                url += '?_limit=10'; // Limitar a 10 si no hay filtro
+            }
+
+            estado.innerHTML = '<span class="cargando">⏳ Cargando posts...</span>';
+            lista.innerHTML = '';
+
+            // Usar fetch con .then() y .catch()
+            fetch(url)
+                .then(function(respuesta) {
+                    if (!respuesta.ok) {
+                        throw new Error('Error HTTP: ' + respuesta.status);
+                    }
+                    return respuesta.json();
+                })
+                .then(function(posts) {
+                    // Combinar posts creados localmente con los de la API
+                    var todosLosPosts = postsCreados.concat(posts);
+                    estado.innerHTML = '<span class="exito">✅ Se encontraron ' + todosLosPosts.length + ' posts (' + postsCreados.length + ' creados por ti)</span>';
+
+                    todosLosPosts.forEach(function(post, index) {
+                        setTimeout(function() {
+                            const elemento = document.createElement('div');
+                            elemento.className = 'post-item' + (post.local ? ' nuevo' : '');
+                            elemento.innerHTML =
+                                '<span class="post-id">Post #' + post.id + ' · Usuario ' + post.userId + '</span>' +
+                                (post.local ? '<span class="badge-nuevo">✨ Nuevo</span>' : '') +
+                                '<h4>' + post.title + '</h4>' +
+                                '<p>' + post.body + '</p>';
+                            lista.appendChild(elemento);
+                        }, index * 80);
+                    });
+                })
+                .catch(function(error) {
+                    estado.innerHTML = '<span class="error">❌ Error: ' + error.message + '</span>';
+                    console.error('Error al obtener posts:', error);
+                });
+        }
+
+        // =============================================
+        //  PETICIÓN POST - Crear un post con .then()
+        // =============================================
+        function crearPost() {
+            const titulo = document.getElementById('titulo').value.trim();
+            const cuerpo = document.getElementById('cuerpo').value.trim();
+            const userId = document.getElementById('userId').value;
+            const estado = document.getElementById('estadoPost');
+            const btnEnviar = document.getElementById('btnEnviar');
+            const respuestaDiv = document.getElementById('respuestaServidor');
+
+            // Validación simple
+            if (!titulo || !cuerpo) {
+                estado.innerHTML = '<span class="error">⚠️ Completa todos los campos</span>';
+                return;
+            }
+
+            // Deshabilitar botón mientras se envía
+            btnEnviar.disabled = true;
+            btnEnviar.textContent = 'Enviando...';
+            estado.innerHTML = '<span class="cargando">⏳ Enviando post al servidor...</span>';
+            respuestaDiv.style.display = 'none';
+
+            // Petición POST con fetch usando .then()
+            fetch('https://jsonplaceholder.typicode.com/posts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    title: titulo,
+                    body: cuerpo,
+                    userId: parseInt(userId)
+                })
+            })
+                .then(function(respuesta) {
+                    if (!respuesta.ok) {
+                        throw new Error('Error HTTP: ' + respuesta.status);
+                    }
+                    return respuesta.json();
+                })
+                .then(function(datos) {
+                    estado.innerHTML = '<span class="exito">✅ Post creado exitosamente (ID: ' + datos.id + ')</span>';
+
+                    // Guardar el post creado localmente
+                    datos.local = true;
+                    postsCreados.unshift(datos);
+
+                    // Agregar visualmente al panel de la izquierda
+                    var lista = document.getElementById('listaPosts');
+                    var elemento = document.createElement('div');
+                    elemento.className = 'post-item nuevo';
+                    elemento.innerHTML =
+                        '<span class="post-id">Post #' + datos.id + ' · Usuario ' + datos.userId + '</span>' +
+                        '<span class="badge-nuevo">✨ Nuevo</span>' +
+                        '<h4>' + datos.title + '</h4>' +
+                        '<p>' + datos.body + '</p>';
+                    lista.insertBefore(elemento, lista.firstChild);
+
+                    // Mostrar respuesta del servidor
+                    respuestaDiv.style.display = 'block';
+                    document.getElementById('jsonRespuesta').textContent = JSON.stringify(datos, null, 2);
+
+                    // Limpiar formulario
+                    document.getElementById('titulo').value = '';
+                    document.getElementById('cuerpo').value = '';
+                })
+                .catch(function(error) {
+                    estado.innerHTML = '<span class="error">❌ Error: ' + error.message + '</span>';
+                    console.error('Error al crear post:', error);
+                })
+                .finally(function() {
+                    // Siempre rehabilitar el botón
+                    btnEnviar.disabled = false;
+                    btnEnviar.textContent = 'Enviar Post';
+                });
+        }
+
+        // =============================================
+        //  Tabs de explicación
+        // =============================================
+        function cambiarTab(tab) {
+            // Desactivar todos
+            document.querySelectorAll('.tab-btn').forEach(function(btn) {
+                btn.classList.remove('activo');
+            });
+            document.querySelectorAll('.tab-contenido').forEach(function(contenido) {
+                contenido.classList.remove('activo');
+            });
+            // Activar el seleccionado
+            document.getElementById('tab-' + tab).classList.add('activo');
+            event.target.classList.add('activo');
+        }
+    </script>
+
+</body>
+</html>

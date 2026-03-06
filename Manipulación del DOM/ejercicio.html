@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practica 1 Unidad 2</title>
+</head>
+<body>
+    <form >
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Introduce tu nombre">
+        <br>
+        <label for="apellido_p">Apellido Paterno:</label>
+        <input type="text" id="apellido_p" name="apellido_p" placeholder="Introduce tu apellido paterno">
+        <br>
+        <label for="apellido_m">Apellido Materno:</label>
+        <input type="text" id="apellido_m" name="apellido_m" placeholder="Introduce tu apellido materno">
+        <br>
+        <label for="telefono">Telefono:</label>
+        <input type="text" id="telefono" name="telefono" placeholder="Introduce tu telefono">
+        <br>
+        <label for="descripcion">Descricion:</label>
+        <input type="text" id="descripcion" name="descripcion" placeholder="Introduce tu descripcion">
+        <br>
+        <div style="padding: 10px; border-radius: 5px; border: 1px solid rgb(255, 255, 255); 
+        background-color: white;" id="contenedor"></div>
+        <br>
+        <button onclick="agregarCarta()" type="button">Validar</button>
+    </form>
+
+    <script>
+        function agregarCarta() {
+            let carta = document.createElement("div");
+            let parrafo = document.createElement("p");
+            parrafo.innerText = "Nombre: " + document.getElementById("nombre").value + "\n"+ document.getElementById("descripcion").value;
+            carta.appendChild(parrafo);
+            let contenedor = document.getElementById('contenedor')
+            carta.style = "display: inline-block; padding: 10px; border-radius: 5px; border: 1px solid rgb(255, 255, 255); background-color: black; color: white; font-weight: bold; text-align: center;"
+            contenedor.appendChild(carta);
+        }
+    </script>
+
+    <br>
+    <p id="etiqueta">Lorem ipsum dolor sit amet consectetur adipisicing elit. Recusandae neque culpa doloribus, debitis inventore quia voluptas similique laudantium hic, veniam unde tempore provident aliquid sapiente dolores. Doloremque minima modi tenetur.</p>
+    <button onclick="cambiarColor()">Cambiar Color</button>
+    <button onclick="reiniciar()">Reiniciar</button>
+    <button onclick="textoAumentar()">Aumentar Tamaño del texto</button>
+    <button onclick="textoDisminuir()">Disminuir Tamaño del texto</button>
+
+    <script>
+        function cambiarColor() {
+            let parrafo = document.getElementById("etiqueta");
+            parrafo.style.backgroundColor = "black";
+            parrafo.style.fontSize = '20px';
+            parrafo.style.color = 'white';
+            parrafo.style.fontWeight = 'bold';
+            parrafo.style.textAlign = 'center';
+            parrafo.style.padding = '10px';
+            parrafo.style.borderRadius = '5px';
+            parrafo.style.boxShadow = '0 0 5px black';
+            parrafo.style.transition = 'all 0.5s ease-in-out';
+        }
+        function reiniciar() {
+            let parrafo = document.getElementById("etiqueta");
+            parrafo.style.backgroundColor = "white";
+            parrafo.style.fontSize = '16px';
+            parrafo.style.color = 'black';
+            parrafo.style.fontWeight = 'normal';
+            parrafo.style.textAlign = 'left';
+            parrafo.style.padding = '0px';
+            parrafo.style.borderRadius = '0px';
+            parrafo.style.boxShadow = 'none';
+            parrafo.style.transition = 'all 0.5s ease-in-out';
+        }
+        function textoAumentar() {
+            let parrafo = document.getElementById("etiqueta");
+            parrafo.style.fontSize = parseInt(parrafo.style.fontSize) + 1 + 'px';
+        }
+        function textoDisminuir() {
+            let parrafo = document.getElementById("etiqueta");
+            parrafo.style.fontSize = parseInt(parrafo.style.fontSize) - 1 + 'px';
+        }
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "ArrowUp") textoAumentar();
+            else if (event.key === "ArrowDown") textoDisminuir();
+        });
+    </script>
+</body>
+</html>

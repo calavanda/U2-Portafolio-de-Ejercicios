@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Simulado - Estilo WhatsApp</title>
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 400px;
+            height: 90vh;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .chat-header {
+            background-color: #3e2444;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-right: 15px;
+            background-image: url('https://ui-avatars.com/api/?name=Usuario+X&background=random');
+            background-size: cover;
+        }
+
+        .user-info h3 {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            flex: 1;
+            background-color: #e5ddd5;
+            background-image: linear-gradient(rgba(49, 26, 48, 0.9), rgba(0, 0, 0, 0.9)),
+                              url('https://camo.githubusercontent.com/c3e070d65da74e304f5e04ab38612cf8ba1116de/68747470733a2f2f692e70696e696d672e636f6d2f6f726967696e616c732f39372f63302f30662f39376330306635636362613835653839356161323730306333346534393037322e706e67'); 
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background-color: rgb(187, 104, 187);
+            border-top-left-radius: 0;
+        }
+        
+        .message.received::before {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: 0;
+            width: 0;
+            height: 0;
+            border: 8px solid transparent;
+            border-top-color: rgb(187, 104, 187);
+            border-right-color: rgb(187, 104, 187);
+            margin-top: 0px; 
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background-color: #e2c6f8;
+            border-top-right-radius: 0;
+        }
+
+        .message.sent::before {
+            content: "";
+            position: absolute;
+            right: -8px;
+            top: 0;
+            width: 0;
+            height: 0;
+            border: 8px solid transparent;
+            border-top-color: #e2c6f8;
+            border-left-color: #e2c6f8;
+            margin-top: 0px;
+        }
+
+        .message-time {
+            display: block;
+            text-align: right;
+            font-size: 10px;
+            color: #202020;
+            margin-top: 4px;
+        }
+
+        .message.sent .message-time {
+            color: #6b577a;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            background-color: #1a1717;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+        }
+        
+        .chat-controls select {
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .chat-input-area input[type="text"] {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input-area button {
+            background-color: #402e50;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .chat-input-area button:hover {
+            background-color: #0c0c0c;
+        }
+
+        .chat-input-area button svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+            margin-left: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Cabecera -->
+        <div class="chat-header">
+            <div class="avatar"></div>
+            <div class="user-info">
+                <h3>Contacto Ejemplo</h3>
+                <p>en línea</p>
+            </div>
+        </div>
+
+        <!-- Área de mensajes -->
+        <div class="chat-messages" id="chatArea">
+            <!-- Mensajes de ejemplo -->
+            <div class="message received">
+                Hola, cómo estás
+                <span class="message-time">6:00 PM</span>
+            </div>
+            
+            <div class="message sent">
+                Hola todo bien y tú?
+                <span class="message-time">6:01 PM</span>
+            </div>
+            
+            <div class="message received">
+                Yo estoy bien
+                <span class="message-time">6:04 PM</span>
+            </div>
+
+            <div class="message sent">
+                Ok, que vas a hacer hoy
+                <span class="message-time">6:01 PM</span>
+            </div>
+        </div>
+
+        <!-- Formulario de envío -->
+        <div class="chat-input-area">
+            <!-- Control para simular quién envía -->
+            <div class="chat-controls">
+                <select id="userSelector">
+                    <option value="sent">Yo (Derecha)</option>
+                    <option value="received">Otro (Izquierda)</option>
+                </select>
+            </div>
+
+            <input type="text" id="campoMensaje" placeholder="Escribe un mensaje..." autocomplete="off" onkeypress="handleKeyPress(event)">
+            
+            <button onclick="enviarMensaje()">
+                <!-- Icono de enviar simple -->
+                <svg viewBox="0 0 24 24">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function enviarMensaje() {
+            const input = document.getElementById('campoMensaje');
+            const messageText = input.value.trim();
+            const type = document.getElementById('userSelector').value; // 'enviado' o 'recibido'
+            const chatArea = document.getElementById('chatArea');
+
+            if (messageText === "") return;
+
+            // Crear elemento del mensaje
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            
+            // Obtener hora actual
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // la hora 0 es 12
+            minutes = minutes < 10 ? '0'+minutes : minutes;
+            const timeString = hours + ':' + minutes + ' ' + ampm;
+
+            msgDiv.innerHTML = `
+                ${messageText}
+                <span class="message-time">${timeString}</span>
+            `;
+
+            // Agregar al chat
+            chatArea.appendChild(msgDiv);
+
+            // Scroll al final
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // Limpiar input
+            input.value = "";
+            input.focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                enviarMensaje();
+            }
+        }
+    </script>
+</body>
+</html>

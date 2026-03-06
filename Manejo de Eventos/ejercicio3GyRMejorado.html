@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 Gato y Ratón 🐭</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 115, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(78, 205, 196, 0.08) 0%, transparent 50%);
+            animation: bgShift 15s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(30px, -30px) rotate(5deg); }
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 20px rgba(120, 119, 198, 0.5);
+            letter-spacing: -0.5px;
+        }
+
+        .info-bar {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 10px 22px;
+            color: #e0e0e0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .info-item span {
+            color: #4ecdc4;
+            font-weight: 800;
+        }
+
+        .game-container {
+            position: relative;
+            width: 520px;
+            height: 520px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 
+                0 8px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .character {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            border-radius: 50%;
+            transition: transform 0.08s ease-out;
+            z-index: 2;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+        }
+
+        #cat {
+            background: radial-gradient(circle, rgba(255,165,0,0.25), transparent 70%);
+            animation: catPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes catPulse {
+            0%, 100% { filter: drop-shadow(0 4px 12px rgba(255,165,0,0.3)); }
+            50% { filter: drop-shadow(0 4px 20px rgba(255,165,0,0.6)); }
+        }
+
+        #mouse {
+            background: radial-gradient(circle, rgba(78,205,196,0.25), transparent 70%);
+            animation: mousePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes mousePulse {
+            0%, 100% { filter: drop-shadow(0 4px 12px rgba(78,205,196,0.3)); }
+            50% { filter: drop-shadow(0 4px 20px rgba(78,205,196,0.6)); }
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #a0a0b0;
+            text-align: center;
+            min-height: 32px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+
+        #status.win {
+            color: #4ecdc4;
+            text-shadow: 0 0 20px rgba(78, 205, 196, 0.5);
+            font-size: 1.4rem;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7877c6, #6c63ff);
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(108, 99, 255, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            box-shadow: 0 4px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn-danger:active {
+            transform: translateY(0);
+        }
+
+        .instructions {
+            margin-top: 20px;
+            text-align: center;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .instructions kbd {
+            display: inline-block;
+            padding: 2px 8px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+            margin: 0 2px;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 12, 41, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 24px;
+            z-index: 10;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .overlay.show {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .overlay h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #4ecdc4;
+            text-shadow: 0 0 30px rgba(78,205,196,0.5);
+        }
+
+        .overlay p {
+            color: #a0a0b0;
+            font-size: 1rem;
+        }
+
+        .mobile-controls {
+            display: none;
+            margin-top: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mobile-controls .d-pad {
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px 60px;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .d-pad-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .d-pad-btn:active {
+            background: rgba(108, 99, 255, 0.3);
+            transform: scale(0.92);
+        }
+
+        .d-pad-up { grid-column: 2; grid-row: 1; }
+        .d-pad-left { grid-column: 1; grid-row: 2; }
+        .d-pad-center { grid-column: 2; grid-row: 2; pointer-events: none; opacity: 0.2; }
+        .d-pad-right { grid-column: 3; grid-row: 2; }
+        .d-pad-down { grid-column: 2; grid-row: 3; }
+
+        @media (max-width: 600px) {
+            .game-container {
+                width: 90vw;
+                height: 90vw;
+                max-width: 400px;
+                max-height: 400px;
+            }
+            h1 { font-size: 1.5rem; }
+            .mobile-controls { display: block; }
+        }
+
+        #confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐱 Gato y Ratón 🐭</h1>
+
+    <div class="info-bar">
+        <div class="info-item">Capturas: <span id="scoreDisplay">0</span></div>
+        <div class="info-item">Tiempo: <span id="timerDisplay">00:00</span></div>
+    </div>
+
+    <div class="game-container" id="gameArea">
+        <div class="character" id="cat">🐱</div>
+        <div class="character" id="mouse">🐭</div>
+        <div class="overlay" id="overlay">
+            <h2>🎉 ¡Atrapado!</h2>
+            <p>El gato atrapó al ratón</p>
+        </div>
+    </div>
+
+    <p id="status">Usa las flechas del teclado para mover al gato</p>
+
+    <div class="btn-row">
+        <button class="btn btn-primary" id="resetBtn">🔄 Reiniciar</button>
+        <button class="btn btn-danger" id="pauseBtn">⏸ Pausar</button>
+    </div>
+
+    <div class="instructions">
+        Mueve al gato con <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> y atrapa al ratón
+    </div>
+
+    <div class="mobile-controls">
+        <div class="d-pad">
+            <button class="d-pad-btn d-pad-up" data-dir="up">▲</button>
+            <button class="d-pad-btn d-pad-left" data-dir="left">◀</button>
+            <div class="d-pad-btn d-pad-center">●</div>
+            <button class="d-pad-btn d-pad-right" data-dir="right">▶</button>
+            <button class="d-pad-btn d-pad-down" data-dir="down">▼</button>
+        </div>
+    </div>
+
+    <canvas id="confetti"></canvas>
+
+    <script>
+        // === CONFIGURACIONES ===
+        const STEP = 16;
+        const MOUSE_SPEED = 800;       
+        const CATCH_DISTANCE = 38;
+        const CONTAINER_PADDING = 8;
+
+        // === ELEMENTOS DOM ===
+        const cat = document.getElementById('cat');
+        const mouse = document.getElementById('mouse');
+        const gameArea = document.getElementById('gameArea');
+        const statusEl = document.getElementById('status');
+        const overlay = document.getElementById('overlay');
+        const resetBtn = document.getElementById('resetBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const confettiCanvas = document.getElementById('confetti');
+        const ctx = confettiCanvas.getContext('2d');
+
+        // === ESTADO ===
+        let catX, catY, mouseX, mouseY;
+        let score = 0;
+        let gameOver = false;
+        let paused = false;
+        let mouseInterval = null;
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function getAreaSize() {
+            return {
+                w: gameArea.clientWidth,
+                h: gameArea.clientHeight
+            };
+        }
+
+        function clamp(val, min, max) {
+            return Math.max(min, Math.min(max, val));
+        }
+
+        function randomPos(size) {
+            const charSize = 50;
+            return {
+                x: Math.floor(Math.random() * (size.w - charSize - CONTAINER_PADDING * 2)) + CONTAINER_PADDING,
+                y: Math.floor(Math.random() * (size.h - charSize - CONTAINER_PADDING * 2)) + CONTAINER_PADDING
+            };
+        }
+
+        function setPos(el, x, y) {
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+        }
+
+        function dist(x1, y1, x2, y2) {
+            return Math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2);
+        }
+
+        // === TEMPORIZADOR ===
+        function startTimer() {
+            elapsedSeconds = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (!paused && !gameOver) {
+                    elapsedSeconds++;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const s = String(elapsedSeconds % 60).padStart(2, '0');
+            timerDisplay.textContent = m + ':' + s;
+        }
+
+        // === IA RATON ===
+        function moveMouse() {
+            if (gameOver || paused) return;
+
+            const size = getAreaSize();
+            const charSize = 50;
+
+            // La IA del raton intenta huir del gato con un poco de aleatoriedad
+            const dx = mouseX - catX;
+            const dy = mouseY - catY;
+            const d = dist(catX, catY, mouseX, mouseY);
+
+            let moveX, moveY;
+            if (d < 150) {
+                // La IA del raton intenta huir del gato con un poco de aleatoriedad
+                const fleeAngle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 1.2;
+                const fleeDist = 30 + Math.random() * 30;
+                moveX = mouseX + Math.cos(fleeAngle) * fleeDist;
+                moveY = mouseY + Math.sin(fleeAngle) * fleeDist;
+            } else {
+                // La IA del raton se mueve de forma aleatoria
+                moveX = mouseX + (Math.random() - 0.5) * 80;
+                moveY = mouseY + (Math.random() - 0.5) * 80;
+            }
+
+            mouseX = clamp(Math.round(moveX), CONTAINER_PADDING, size.w - charSize - CONTAINER_PADDING);
+            mouseY = clamp(Math.round(moveY), CONTAINER_PADDING, size.h - charSize - CONTAINER_PADDING);
+            setPos(mouse, mouseX, mouseY);
+
+            checkCollision();
+        }
+
+        function startMouseMovement() {
+            if (mouseInterval) clearInterval(mouseInterval);
+            mouseInterval = setInterval(moveMouse, MOUSE_SPEED);
+        }
+
+        // === COLISIONES ===
+        function checkCollision() {
+            if (gameOver) return;
+            const d = dist(catX + 25, catY + 25, mouseX + 25, mouseY + 25);
+            if (d < CATCH_DISTANCE) {
+                win();
+            }
+        }
+
+        function win() {
+            gameOver = true;
+            score++;
+            scoreDisplay.textContent = score;
+            statusEl.textContent = '🎉 ¡El gato atrapó al ratón!';
+            statusEl.classList.add('win');
+            overlay.classList.add('show');
+            clearInterval(mouseInterval);
+            launchConfetti();
+        }
+
+        // === CONFETTI ===
+        function resizeConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function launchConfetti() {
+            resizeConfetti();
+            confettiParticles = [];
+            const colors = ['#4ecdc4', '#6c63ff', '#ff6b6b', '#ffd93d', '#ff77a9', '#7877c6'];
+            for (let i = 0; i < 120; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    w: Math.random() * 8 + 4,
+                    h: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2,
+                    vx: (Math.random() - 0.5) * 2,
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let alive = false;
+            confettiParticles.forEach(p => {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.rot += p.rotSpeed;
+                if (p.y < confettiCanvas.height + 20) alive = true;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rot * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = 0.85;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+            if (alive) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // === CONTROLES ===
+        function moveCat(dir) {
+            if (gameOver || paused) return;
+            const size = getAreaSize();
+            const charSize = 50;
+            switch (dir) {
+                case 'up':    catY = clamp(catY - STEP, CONTAINER_PADDING, size.h - charSize - CONTAINER_PADDING); break;
+                case 'down':  catY = clamp(catY + STEP, CONTAINER_PADDING, size.h - charSize - CONTAINER_PADDING); break;
+                case 'left':  catX = clamp(catX - STEP, CONTAINER_PADDING, size.w - charSize - CONTAINER_PADDING); break;
+                case 'right': catX = clamp(catX + STEP, CONTAINER_PADDING, size.w - charSize - CONTAINER_PADDING); break;
+            }
+            setPos(cat, catX, catY);
+            checkCollision();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const map = {
+                ArrowUp: 'up', ArrowDown: 'down',
+                ArrowLeft: 'left', ArrowRight: 'right',
+                w: 'up', s: 'down', a: 'left', d: 'right'
+            };
+            if (map[e.key]) {
+                e.preventDefault();
+                moveCat(map[e.key]);
+            }
+        });
+
+        // Botones D-pad
+        document.querySelectorAll('.d-pad-btn[data-dir]').forEach(btn => {
+            btn.addEventListener('click', () => moveCat(btn.dataset.dir));
+            // Soporte para tocar y mantener
+            let holdInterval;
+            btn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                moveCat(btn.dataset.dir);
+                holdInterval = setInterval(() => moveCat(btn.dataset.dir), 100);
+            });
+            btn.addEventListener('touchend', () => clearInterval(holdInterval));
+            btn.addEventListener('touchcancel', () => clearInterval(holdInterval));
+        });
+
+        // === BOTONES ===
+        resetBtn.addEventListener('click', resetGame);
+        pauseBtn.addEventListener('click', togglePause);
+
+        function togglePause() {
+            if (gameOver) return;
+            paused = !paused;
+            pauseBtn.textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
+            statusEl.textContent = paused ? '⏸ Juego pausado' : 'Usa las flechas del teclado para mover al gato';
+        }
+
+        // === INICIO / REINICIO ===
+        function resetGame() {
+            gameOver = false;
+            paused = false;
+            statusEl.textContent = 'Usa las flechas del teclado para mover al gato';
+            statusEl.classList.remove('win');
+            overlay.classList.remove('show');
+            pauseBtn.textContent = '⏸ Pausar';
+
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            clearInterval(mouseInterval);
+            clearInterval(timerInterval);
+
+            const size = getAreaSize();
+            const catPos = { x: CONTAINER_PADDING + 10, y: CONTAINER_PADDING + 10 };
+            const mousePos = randomPos(size);
+
+            catX = catPos.x;
+            catY = catPos.y;
+            mouseX = mousePos.x;
+            mouseY = mousePos.y;
+
+            setPos(cat, catX, catY);
+            setPos(mouse, mouseX, mouseY);
+
+            startMouseMovement();
+            startTimer();
+        }
+
+        // Iniciar
+        window.addEventListener('resize', resizeConfetti);
+        resetGame();
+    </script>
+</body>
+</html>

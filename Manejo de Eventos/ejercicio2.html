@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 2 - Si</title>
+</head>
+<style>
+    body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #000000;
+    }
+    p {
+        color: #ffffff;
+    }
+    button {
+        color: #ffffff;
+    }
+</style>
+<body>
+    <p style="font-size: 50px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;" id="parrafo">¿Quieres ser como Jeffrey Epstein? 🐐</p>
+    <button style="font-size: 50px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: black;" onclick="migajear()" id="btn-no">No</button>
+    <button style="font-size: 50px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: black;" onclick="seHizo()" id="btn-si">Si</button>
+    <div id="contenedor"></div>
+    <script>
+        const btnSi = document.getElementById('btn-si');
+        btnSi.addEventListener('click', (e) => {
+            seHizo();
+        });
+        
+        const btnNo = document.getElementById('btn-no');
+        btnNo.addEventListener('click', (e) => {
+            migajear();
+        });
+
+        btnNo.addEventListener('mouseover', (e) => {
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = x + 'px';
+            btnNo.style.top = y + 'px';
+        });
+
+        var insistir = 0;
+        var sizeSi = 50;
+        var sizeNo = 50;
+        var migajas = [
+            '¿Estas seguro?', 
+            '¿Realmente estas seguro?', 
+            '¿Estas seguro de que no quieres ser un GOAT?',
+            'Noooo',
+            'No te arrepentiras',
+            'Nigga'
+        ];
+        
+        function migajear() {
+            sizeSi = sizeSi + 5;
+            sizeNo = sizeNo - 5;
+            const parrafo = document.getElementById('parrafo');
+            const btnSi = document.getElementById('btn-si');
+            const btnNo = document.getElementById('btn-no');
+            
+            if (insistir < migajas.length) {
+                parrafo.innerText = migajas[insistir];
+            } else {
+                parrafo.innerText = migajas[migajas.length - 1];
+            }
+            
+            btnNo.style.fontSize = sizeNo + 'px';
+            btnSi.style.fontSize = sizeSi + 'px';
+            insistir++;
+        }
+
+        function seHizo() {
+            const parrafo = document.getElementById('parrafo');
+            parrafo.innerText = '🙀🙀🙀🙀';
+            resetear();
+        }
+
+        function resetear() {
+
+            const contenedor = document.getElementById('contenedor');
+            contenedor.innerHTML = '<p style="color: white;">¿Que quieres comer? 🐐</p>';
+            const comidas = ['Pizza', 'Pasta', 'Vino', 'Carne', 'Duraznos'];
+            const lugares = ['Restaurante', 'Casa', 'Calle', 'Parque', 'Playa'];
+
+            setTimeout(() => {
+                for (var i = 0; i < comidas.length; i++) {
+                    const carta = document.createElement('p');
+                    carta.innerText = comidas[i];
+                    carta.onclick = () => {
+                        alert('Excelente eleccion');
+                        contenedor.innerHTML = '<p style="color: white;">¿Donde quieres comer? 🐐</p>';
+                        for (var j = 0; j < lugares.length; j++) {
+                            const lugar = document.createElement('p');
+                            lugar.innerText = lugares[j];
+                            lugar.onclick = () => {
+                                alert('Excelente eleccion');
+                            }
+                            contenedor.appendChild(lugar);
+                        }
+                    }
+                    contenedor.appendChild(carta);
+                }
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

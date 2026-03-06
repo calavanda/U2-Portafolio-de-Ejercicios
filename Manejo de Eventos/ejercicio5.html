@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    input {
+        background-color: rgb(240, 240, 240);
+        padding: 8px;
+        border: 1px solid rgb(240, 240, 240);
+        border-radius: 8px;
+        margin: 2px;
+    }
+
+    button {
+        background-color: rgb(249, 71, 71);
+        padding: 10px;
+        border: 1px solid rgb(249, 71, 71);
+        border-radius: 12px;
+        margin: 2px;
+        color: white;
+    }
+
+    @keyframes agitar {
+        0%, 100% {
+            transform: translateX(-6px);
+        }
+        25% {
+            transform: translateX(6px);
+        }
+        50% {
+            transform: translateX(-6px);
+        }
+        75% {
+            transform: translateX(6px);
+        }
+    }
+
+    .error {
+        border: 1px solid red;
+    }
+</style>
+<body>
+    <input type="text" id="input" placeholder="Escribe algo...">
+    <br>
+    <button id="btnEnviar">Enviar</button>
+</body>
+
+<script>
+    const btnEnviar = document.getElementById("btnEnviar");  
+    const input = document.getElementById("input"); 
+    btnEnviar.addEventListener("click", (e) => {
+        if (input.value === "") {
+            input.classList.add("error");
+            input.style.animation = "agitar 1s";
+            setTimeout(() => {
+                input.style.animation = "";
+                input.classList.remove("error");
+            }, 1000);
+        } else {
+            alert("Enviado: " + input.value);
+        }
+    })
+</script>
+</html>

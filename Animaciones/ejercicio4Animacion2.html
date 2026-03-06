@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 4 -Animaciones en HTML y CSS</title>
+</head>
+<style>
+    .square {
+        width: 100px;
+        height: 100px;
+        background-color: #3498db;
+        animation: jump 1s infinite;
+    }
+
+    @keyframes jump {
+        0% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-50px);
+        }
+        100% {
+            transform: translateY(0);
+        }
+    }
+</style>
+<body>
+    <div class="square" id="square-jumping"></div>
+</body>
+</html>
